@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOOTBALL 2036 - BETA 07</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:14px;background:#071321;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:18px}h1{color:#43d9ff;margin-bottom:5px}.small{color:#a9bfd5;font-size:12px}
+.card{background:#13263c;border:1px solid #28435f;border-radius:15px;padding:16px;margin-top:14px}
+label{display:block;color:#a9bfd5;margin:12px 0 6px}input,select{width:100%;padding:12px;background:#071321;color:white;border:1px solid #35516d;border-radius:9px}
+button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:9px;background:#43d9ff;color:#071321;font-weight:bold;cursor:pointer}
+.secondary{background:#29435d;color:white}.green{background:#35c78a;color:#071321}.danger{background:#a83b48;color:white}
+.stat{background:#071321;padding:11px;border-radius:9px;margin-top:8px}.rating{font-size:48px;color:#43d9ff;font-weight:bold}
+.event{color:#ffd36b;font-weight:bold}.offer{background:#071321;padding:12px;border-radius:10px;margin-top:10px;border:1px solid #35516d}
+.offer h3{margin:4px 0;color:#43d9ff}.money{color:#35c78a;font-weight:bold;font-size:19px}
+.player-look{display:flex;align-items:center;gap:16px;margin:12px 0}.avatar{width:88px;height:88px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#43d9ff,#29435d);font-size:48px;border:3px solid #43d9ff}.avatar.skin-light{background:linear-gradient(145deg,#f0c7a2,#b97b58)}.avatar.skin-medium{background:linear-gradient(145deg,#c58b61,#805037)}.avatar.skin-dark{background:linear-gradient(145deg,#855234,#422719)}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.history-item{padding:10px;border-bottom:1px solid #28435f;line-height:1.6}
+#career{display:none}.pill{display:inline-block;background:#29435d;padding:5px 9px;border-radius:20px;font-size:12px;margin:3px}
+
+/* BETA 07 — restyling grafico, senza modificare la logica della carriera */
+:root{color-scheme:dark;--cyan:#54e4ff;--muted:#9db3c9;--panel:#101f32;--line:rgba(130,180,220,.16)}
+body{padding:0 0 28px;background:radial-gradient(ellipse at 50% -12%,#17456a 0,#0a1a2c 38%,#050d18 78%);font-family:Inter,system-ui,-apple-system,Arial,sans-serif;letter-spacing:.1px}
+header{position:relative;overflow:hidden;padding:34px 18px 28px;background:linear-gradient(145deg,rgba(23,67,99,.9),rgba(7,20,35,.25));border-bottom:1px solid rgba(84,228,255,.2)}
+header:before{content:"⚽";position:absolute;right:-12px;top:-35px;font-size:150px;opacity:.055;transform:rotate(-18deg)}
+header h1{position:relative;margin:0;font-size:clamp(29px,8vw,42px);font-weight:950;letter-spacing:2px;color:#eafaff;text-shadow:0 0 26px rgba(84,228,255,.28)}
+header p{position:relative;margin:7px 0;color:#c4d9e9}header .small{color:#79dff5;letter-spacing:1.5px;font-weight:800}
+#setup,#career{width:min(100% - 24px,680px);margin:0 auto}
+.card{position:relative;background:linear-gradient(150deg,rgba(20,40,61,.96),rgba(10,24,40,.98));border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px;box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.card h2{font-size:19px;margin:0 0 15px;color:#effaff;letter-spacing:.2px}.card h3{font-size:14px;color:var(--cyan);margin:20px 0 8px}
+label{font-size:12px;font-weight:750;letter-spacing:.35px;color:#a9c2d7;margin:15px 0 7px}
+input,select{min-height:47px;padding:12px 13px;background:#071524;border:1px solid #294660;border-radius:12px;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(84,228,255,.12)}
+button{min-height:47px;padding:13px 15px;margin-top:10px;border-radius:12px;background:linear-gradient(100deg,#59e5ff,#28b8e9);color:#061522;font-size:12px;font-weight:900;letter-spacing:.65px;box-shadow:0 5px 16px rgba(37,185,230,.16);transition:transform .15s,filter .15s}
+button:active{transform:scale(.985);filter:brightness(.94)}button.secondary{background:#243c54;color:#e6f3ff;box-shadow:none;border:1px solid #36536d}button.green{background:linear-gradient(100deg,#58e5ad,#24bd82);color:#052117}button.danger{background:#a83b48;color:white}
+#career>.card:first-child{overflow:hidden;border-color:rgba(84,228,255,.3);background:radial-gradient(ellipse at 90% 0,rgba(30,137,174,.22),transparent 48%),linear-gradient(145deg,#142c43,#0a192a)}
+#playerName{font-size:clamp(21px,5vw,28px);margin-bottom:3px}#season{display:inline-block;background:rgba(84,228,255,.1);border:1px solid rgba(84,228,255,.25);padding:5px 10px;border-radius:20px;color:#75e8ff!important;font-weight:800;letter-spacing:1px}
+.player-look{gap:17px;margin:20px 0;padding:15px;border-radius:16px;background:rgba(4,14,25,.45);border:1px solid rgba(122,193,226,.13)}.avatar{width:94px;height:94px;font-size:50px;border:3px solid #73e8ff;box-shadow:0 0 0 5px rgba(84,228,255,.08),0 8px 24px rgba(0,0,0,.25)}.rating{font-size:54px;line-height:1;color:#66e6ff;text-shadow:0 0 20px rgba(84,228,255,.22)}
+.stat{background:rgba(4,15,27,.62);border:1px solid rgba(125,173,207,.1);padding:13px;border-radius:12px;margin-top:8px;color:#b9cddd;font-size:13px;line-height:1.45}.stat b{color:#f1f8ff}.grid{gap:9px}.event{color:#ffd779;line-height:1.55}.offer{background:rgba(4,15,27,.72);border:1px solid #294660;border-radius:15px;padding:14px}.offer h3{font-size:17px}.money{color:#5ce8ad}.history-item{padding:13px 4px;border-bottom:1px solid var(--line);color:#c4d4e2;font-size:13px;line-height:1.7}.pill{background:#1b3d56;color:#a9eaff}
+@media(min-width:560px){.card{padding:22px;margin-top:18px}.grid{gap:10px}header{padding:42px 18px 34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>FOOTBALL 2036</h1><p>Il futuro del calcio ⚽</p><p class="small">BETA 07 · NUOVO DESIGN</p><p class="small">Crea, personalizza e salva la tua carriera</p></header>
+
+<div class="card" id="setup">
+<h2>⚽ Crea la carriera</h2>
+<h3>🪪 Dati del calciatore</h3>
+<label>Nome e cognome</label><input id="player" maxlength="28" placeholder="Es. Marco Rossi">
+<label>Età</label><input id="age" type="number" value="18" min="15" max="45">
+<label>Nazionalità</label><select id="nationality"><option>Italia 🇮🇹</option><option>Francia 🇫🇷</option><option>Spagna 🇪🇸</option><option>Brasile 🇧🇷</option><option>Argentina 🇦🇷</option><option>Portogallo 🇵🇹</option><option>Inghilterra 🏴</option><option>Germania 🇩🇪</option><option>Paesi Bassi 🇳🇱</option><option>Altro 🌍</option></select>
+<label>Squadra di partenza</label><input id="club" placeholder="Es. Milan">
+<label>Ruolo</label><select id="position"><option>Attaccante</option><option>Ala</option><option>Centrocampista</option><option>Difensore</option><option>Portiere</option></select>
+<label>Overall iniziale (40–99)</label><input id="overall" type="number" value="70" min="40" max="99">
+<label>Piede preferito</label><select id="foot"><option>Destro</option><option>Sinistro</option><option>Ambidestro</option></select>
+<label>Numero di maglia</label><input id="shirt" type="number" value="10" min="1" max="99">
+<h3>🎨 Aspetto del giocatore</h3>
+<label>Capelli</label><select id="hair"><option value="short">Corti</option><option value="curly">Ricci</option><option value="long">Lunghi</option><option value="shaved">Rasati</option></select>
+<label>Incarnato</label><select id="skin"><option value="light">Chiaro</option><option value="medium">Medio</option><option value="dark">Scuro</option></select>
+<label>Accessorio</label><select id="accessory"><option>Nessuno</option><option>Fascia</option><option>Polsini</option><option>Guanti</option></select>
+<button onclick="startCareer()">⚽ CREA IL GIOCATORE</button>
+</div>
+
+<div id="career">
+<div class="card">
+<h2 id="playerName"></h2><p id="season" class="small"></p>
+<div class="player-look" id="playerLook"><div class="avatar" id="avatar">⚽</div><div><div class="rating" id="rating"></div>OVERALL</div></div>
+<div class="stat">🌍 Nazionalità: <b id="currentNationality"></b></div>
+<div class="stat">👟 Piede: <b id="currentFoot"></b> · Maglia: <b id="currentShirt"></b></div>
+<div class="stat">🎨 Stile: <b id="currentStyle"></b></div>
+<div class="grid">
+<div class="stat">🎂 Età: <b id="currentAge"></b></div><div class="stat">🏟️ Club: <b id="currentClub"></b></div>
+<div class="stat">💰 Valore: <b id="value"></b></div><div class="stat">💵 Stipendio: <b id="salary"></b></div>
+<div class="stat">📄 Contratto: <b id="contract"></b></div><div class="stat">🏆 Palloni d'Oro: <b id="ballons"></b></div>
+</div>
+<button onclick="nextSeason()">⏩ AVANZA STAGIONE</button>
+<button class="secondary" onclick="restart()">NUOVO GIOCATORE</button>
+</div>
+
+<div class="card"><h2>📊 Statistiche stagionali</h2>
+<div class="grid">
+<div class="stat">🎮 Presenze: <b id="apps">0</b></div><div class="stat">⚽ Gol: <b id="goals">0</b></div>
+<div class="stat">🅰️ Assist: <b id="assists">0</b></div><div class="stat">⭐ MVP: <b id="mvp">0</b></div>
+</div><p class="small">Statistiche generate in base a ruolo e overall.</p></div>
+
+<div class="card"><h2>🏆 Trofei</h2><div id="trophies">Nessun trofeo conquistato.</div></div>
+<div class="card"><h2>📰 Notizie della carriera</h2><p id="event" class="event">La carriera è iniziata!</p><div id="news"></div></div>
+
+<div class="card"><h2>🌍 Competizioni</h2>
+<div class="stat">🏆 Campionato: <b id="leagueResult">In attesa della stagione</b></div>
+<div class="stat">🌟 Champions League: <b id="champResult">In attesa della stagione</b></div>
+<div class="stat">🥇 Classifica Pallone d'Oro: <b id="rankResult">Non ancora disputata</b></div>
+</div>
+
+<div class="card"><h2>💼 Calciomercato</h2>
+<div class="stat">💰 Valore attuale: <b id="marketValue"></b></div><div class="stat">🏟️ Club attuale: <b id="marketClub"></b></div>
+<button onclick="generateOffers()">🔎 CERCA OFFERTE</button><div id="offers"></div>
+</div>
+<div class="card"><h2>📈 Storico stagioni</h2><div id="history"></div></div>
+</div>
+
+<script>
+const clubs=["Real Madrid","Manchester City","Barcelona","Liverpool","Bayern Monaco","PSG","Inter","Juventus","Arsenal","AC Milan","Chelsea","Atlético Madrid","Borussia Dortmund","Napoli","Roma","Bayer Leverkusen","Tottenham","Manchester United"];
+let career=null,offers=[];
+const SAVE_KEY="football2036_career_v1";
+function saveCareer(){
+ try{if(career)localStorage.setItem(SAVE_KEY,JSON.stringify(career));else localStorage.removeItem(SAVE_KEY)}
+ catch(e){console.warn("Salvataggio non disponibile",e)}
+}
+function loadCareer(){
+ try{
+  const saved=localStorage.getItem(SAVE_KEY);
+  if(!saved)return;
+  const data=JSON.parse(saved);
+  if(!data||typeof data.name!=="string"||typeof data.club!=="string")return;
+  career=data;
+  career.stats=career.stats||{apps:0,goals:0,assists:0,mvp:0};
+  career.history=career.history||[];career.trophies=career.trophies||[];
+  document.getElementById("setup").style.display="none";
+  document.getElementById("career").style.display="block";
+  update();
+  document.getElementById("event").textContent="💾 Carriera caricata automaticamente!";
+ }catch(e){console.warn("Impossibile caricare la carriera",e)}
+}
+function random(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function money(v){return "€"+v+" milioni"}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function startCareer(){
+ const name=document.getElementById("player").value.trim(),age=Number(document.getElementById("age").value),rating=Number(document.getElementById("overall").value),club=document.getElementById("club").value.trim();
+ if(!name||!club||age<15||age>45||rating<40||rating>99||Number(document.getElementById("shirt").value)<1||Number(document.getElementById("shirt").value)>99){alert("Controlla i dati inseriti!");return}
+ career={name,age,rating,club,position:document.getElementById("position").value,
+ nationality:document.getElementById("nationality").value,
+ foot:document.getElementById("foot").value,
+ shirt:Number(document.getElementById("shirt").value),
+ hair:document.getElementById("hair").value,
+ skin:document.getElementById("skin").value,
+ accessory:document.getElementById("accessory").value,
+ year:2026,value:rating*random(1,3),ballons:0,salary:Math.max(1,Math.round(rating/5)),contract:3,history:[],trophies:[],stats:{apps:0,goals:0,assists:0,mvp:0}};
+ document.getElementById("setup").style.display="none";document.getElementById("career").style.display="block";update();
+ document.getElementById("event").textContent="🚀 La carriera di "+name+" è iniziata!";
+}
+function nextSeason(){
+ if(!career)return;if(career.year>=2036){alert("La carriera è arrivata al 2036!");return}
+ career.year++;career.age++;career.contract=Math.max(0,career.contract-1);
+ let change=career.age<=22?random(0,4):career.age<=27?random(-1,3):career.age<=31?random(-2,1):random(-4,0);
+ career.rating=Math.max(45,Math.min(99,career.rating+change));
+ const position=career.position;
+ let apps=random(22,42),goals=random(2,20),assists=random(1,14);
+ if(position==="Attaccante"||position==="Ala"){goals+=random(5,18);assists+=random(2,8)}
+ if(position==="Centrocampista"){goals+=random(1,7);assists+=random(5,13)}
+ if(position==="Difensore"){goals=random(0,5);assists=random(0,5)}
+ if(position==="Portiere"){goals=0;assists=random(0,2)}
+ const mvp=random(0,Math.max(1,Math.floor(career.rating/12)));
+ career.stats={apps,goals,assists,mvp};
+ let event="Stagione completata: "+career.name+" ha giocato "+apps+" partite, segnato "+goals+" gol e servito "+assists+" assist.";
+ let league="Campionato concluso a metà classifica",champ="Eliminazione nella fase a gironi";
+ if(career.rating>=88&&Math.random()<.48){league="🏆 CAMPIONE!";career.trophies.push(career.year+" · Campionato");event+=" Hai vinto il campionato!"}
+ else if(career.rating>=80&&Math.random()<.35)league="Secondo posto";
+ if(career.rating>=86&&Math.random()<.38){champ="🏆 VITTORIA CHAMPIONS!";career.trophies.push(career.year+" · Champions League");event+=" Trionfo in Champions League!"}
+ else if(career.rating>=78&&Math.random()<.55)champ="Semifinale / Quarti di finale";
+ let rank="Fuori dalla top 10";
+ if(career.rating>=95){rank="🥇 1° posto";career.ballons++;event+=" PALLONE D'ORO!";career.trophies.push(career.year+" · Pallone d'Oro")}
+ else if(career.rating>=90)rank="🥈 2°-5° posto";
+ else if(career.rating>=85)rank="6°-10° posto";
+ career.value=Math.max(1,Math.round(career.rating*career.rating/12+random(-10,15)));
+ if(Math.random()<.18){let nc=clubs.filter(c=>c!==career.club);career.club=nc[random(0,nc.length-1)];event+=" Mercato: trasferimento al "+career.club+"."}
+ if(career.contract===0)event+=" ⚠️ Contratto scaduto!";
+ career.history.push({year:career.year,rating:career.rating,club:career.club,value:career.value,apps,goals,assists,league,champ});
+ document.getElementById("event").textContent=event;
+ document.getElementById("leagueResult").textContent=league;document.getElementById("champResult").textContent=champ;document.getElementById("rankResult").textContent=rank;
+ document.getElementById("news").innerHTML="<p>🗞️ "+esc(career.name)+" chiude la stagione con "+goals+" gol e "+assists+" assist. I tifosi del "+esc(career.club)+" aspettano il prossimo capitolo.</p>";
+ offers=[];document.getElementById("offers").innerHTML="";update();
+}
+function generateOffers(){
+ if(!career)return;offers=[];let available=clubs.filter(c=>c!==career.club),count=random(2,4);
+ while(offers.length<count&&available.length){let club=available.splice(random(0,available.length-1),1)[0],budget=random(Math.max(10,career.value),Math.max(20,career.value*3)),amount=random(Math.max(5,Math.round(career.value*.7)),Math.max(10,Math.round(career.value*1.5)));
+ if(amount<=budget)offers.push({club,budget,amount,salary:Math.max(1,Math.round(career.rating/5*random(90,140)/100)),contract:random(2,5)})}
+ if(!offers.length){document.getElementById("offers").innerHTML="<p>Nessuna offerta disponibile. Riprova.</p>";return}showOffers()
+}
+function showOffers(){let html="";offers.forEach((o,i)=>{html+=`<div class="offer"><h3>🏟️ ${esc(o.club)}</h3><p class="small">OFFERTA UFFICIALE</p><p>Budget: ${money(o.budget)}</p><p class="money">${money(o.amount)}</p><p>Stipendio: €${o.salary}M / anno</p><p>Contratto: ${o.contract} anni</p><button class="green" onclick="acceptOffer(${i})">✅ ACCETTA</button><button class="secondary" onclick="rejectOffer(${i})">❌ RIFIUTA</button></div>`});document.getElementById("offers").innerHTML=html}
+function acceptOffer(i){let o=offers[i];if(!o)return;career.club=o.club;career.salary=o.salary;career.contract=o.contract;document.getElementById("event").textContent="🚨 UFFICIALE! "+career.name+" firma con "+o.club+"!";offers=[];document.getElementById("offers").innerHTML="<p class='event'>Trasferimento completato!</p>";update()}
+function rejectOffer(i){if(!offers[i])return;let c=offers[i].club;offers.splice(i,1);document.getElementById("event").textContent="Offerta del "+c+" rifiutata.";showOffers()}
+function update(){
+ document.getElementById("playerName").textContent=career.name+" · "+career.position;
+ document.getElementById("currentNationality").textContent=career.nationality;
+ document.getElementById("currentFoot").textContent=career.foot;
+ document.getElementById("currentShirt").textContent="#"+career.shirt;
+ document.getElementById("currentStyle").textContent=({short:"Capelli corti",curly:"Capelli ricci",long:"Capelli lunghi",shaved:"Capelli rasati"}[career.hair])+" · "+career.accessory;
+ const avatar=document.getElementById("avatar");
+ avatar.className="avatar skin-"+career.skin;
+ avatar.textContent=career.hair==="shaved"?"👨🏽‍🦲":career.hair==="curly"?"🧑🏽‍🦱":career.hair==="long"?"🧑🏽":"🧑🏻";document.getElementById("season").textContent="STAGIONE "+career.year;document.getElementById("rating").textContent=career.rating;
+ document.getElementById("currentAge").textContent=career.age+" anni";document.getElementById("currentClub").textContent=career.club;document.getElementById("value").textContent=money(career.value);document.getElementById("salary").textContent="€"+career.salary+" milioni / anno";document.getElementById("contract").textContent=career.contract+" anni";document.getElementById("ballons").textContent=career.ballons;
+ document.getElementById("marketValue").textContent=money(career.value);document.getElementById("marketClub").textContent=career.club;
+ document.getElementById("apps").textContent=career.stats.apps;document.getElementById("goals").textContent=career.stats.goals;document.getElementById("assists").textContent=career.stats.assists;document.getElementById("mvp").textContent=career.stats.mvp;
+ document.getElementById("trophies").innerHTML=career.trophies.length?career.trophies.map(t=>"<div class='history-item'>🏆 "+esc(t)+"</div>").join(""):"Nessun trofeo conquistato.";
+ document.getElementById("history").innerHTML=career.history.map(h=>`<div class="history-item"><b>${h.year}</b> · Overall ${h.rating}<br>Squadra: ${esc(h.club)}<br>Presenze: ${h.apps} · Gol: ${h.goals} · Assist: ${h.assists}<br>Campionato: ${esc(h.league)}<br>Champions: ${esc(h.champ)}<br>Valore: €${h.value}M</div>`).join("")||"La carriera deve ancora iniziare.";
+ saveCareer();
+}
+function restart(){if(!confirm("Vuoi eliminare la carriera salvata e crearne una nuova?"))return;career=null;saveCareer();offers=[];document.getElementById("career").style.display="none";document.getElementById("setup").style.display="block";document.getElementById("player").value="";document.getElementById("club").value="";document.getElementById("offers").innerHTML=""}
+// Recupera automaticamente l'ultima carriera salvata sul dispositivo.
+window.addEventListener("DOMContentLoaded",loadCareer);
+</script>
+</body>
+</html>
